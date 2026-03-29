@@ -372,9 +372,10 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 if not MODEL_PATH.exists():
-    st.error("⚠️ Model not found. Please run `python train.py` first.")
-    st.stop()
-
+    with st.spinner("🔄 Training model for the first time... please wait ~30 seconds"):
+        import subprocess
+        subprocess.run(["python", "train.py"], check=True)
+    st.rerun()
 # Model info strip
 meta = joblib.load(META_PATH)
 m1, m2, m3, m4 = st.columns(4)
