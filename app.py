@@ -373,9 +373,13 @@ st.markdown("""
 
 if not MODEL_PATH.exists():
     with st.spinner("🔄 Training model for the first time... please wait ~30 seconds"):
-        import subprocess
-        subprocess.run(["python", "train.py"], check=True)
-    st.rerun()
+        try:
+            import train
+            st.rerun()
+        except Exception as e:
+            st.error(f"Training failed: {e}")
+            st.stop()
+
 # Model info strip
 meta = joblib.load(META_PATH)
 m1, m2, m3, m4 = st.columns(4)
