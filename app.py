@@ -261,13 +261,10 @@ MODEL_PATH  = Path("models/best_model.pkl")
 SCALER_PATH = Path("models/scaler.pkl")
 META_PATH   = Path("models/meta.pkl")
 
-@st.cache_resource
 def load_artifacts():
     if not MODEL_PATH.exists():
         return None, None
     return joblib.load(MODEL_PATH), joblib.load(SCALER_PATH)
-
-model, scaler = load_artifacts()
 
 # ── Heart Watermark via components.html (bypasses Streamlit sandbox) ──────────
 components.html("""
@@ -375,10 +372,15 @@ if not MODEL_PATH.exists():
     with st.spinner("🔄 Training model for the first time... please wait ~30 seconds"):
         try:
             import train
-            st.rerun()
         except Exception as e:
             st.error(f"Training failed: {e}")
             st.stop()
+    st.rerun()
+
+model, scaler = load_artifacts()
+if model is None:
+    st.error("Model failed to load.")
+    st.stop()
 
 # Model info strip
 meta = joblib.load(META_PATH)
